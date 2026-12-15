@@ -292,23 +292,33 @@ export default function Portfolio({
     }, [projects, skills, educations, certificates]);
 
     const scrollById = (sectionId: string) => {
-        const target = document.getElementById(sectionId);
-        if (!target) {
-            return;
+        setMobileMenuOpen(false);
+        const performScroll = () => {
+            const target = document.getElementById(sectionId);
+            if (!target) {
+                return;
+            }
+
+            const navHeight =
+                document
+                    .getElementById('top-nav-shell')
+                    ?.getBoundingClientRect().height ?? 64;
+            const top =
+                target.getBoundingClientRect().top + window.scrollY - navHeight;
+
+            window.scrollTo({
+                top: Math.max(0, top),
+                behavior: 'smooth',
+            });
+            setActiveSection(sectionId);
+            window.history.replaceState(null, '', `#${sectionId}`);
+        };
+
+        if (typeof window !== 'undefined') {
+            window.requestAnimationFrame(performScroll);
+        } else {
+            performScroll();
         }
-
-        const navHeight =
-            document.getElementById('top-nav-shell')?.getBoundingClientRect()
-                .height ?? 72;
-        const top =
-            target.getBoundingClientRect().top + window.scrollY - navHeight;
-
-        window.scrollTo({
-            top: Math.max(0, top),
-            behavior: 'smooth',
-        });
-        setActiveSection(sectionId);
-        window.history.replaceState(null, '', `#${sectionId}`);
     };
 
     const scrollToSection = (
@@ -708,19 +718,19 @@ export default function Portfolio({
                     )}
 
                     {/* Main Navigation */}
-                    <header className="border-b border-border/60 bg-background/85 backdrop-blur-md">
-                        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+                    <header className="relative border-b border-border/60 bg-background/90 backdrop-blur-md">
+                        <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6 lg:gap-3">
                             <Link
                                 href={home()}
-                                className="group flex items-center gap-2.5 font-mono text-sm font-bold tracking-tight text-foreground"
+                                className="group flex shrink-0 items-center gap-2 font-mono text-xs font-bold tracking-tight whitespace-nowrap text-foreground sm:text-sm"
                             >
-                                <AppLogoIcon className="size-9" />
+                                <AppLogoIcon className="size-8 shrink-0" />
                                 <span>
                                     &lt;{profile?.handle || 'Sodavin'} /&gt;
                                 </span>
                             </Link>
 
-                            <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
+                            <nav className="hidden min-w-0 items-center gap-3.5 text-xs font-medium whitespace-nowrap text-muted-foreground lg:flex xl:gap-5 xl:text-[13px]">
                                 {[
                                     { id: 'about', label: t('navAbout') },
                                     { id: 'skills', label: t('navSkills') },
@@ -737,7 +747,7 @@ export default function Portfolio({
                                         onClick={(e) =>
                                             scrollToSection(e, item.id)
                                         }
-                                        className={`border-b-2 py-1 transition-colors hover:text-foreground ${
+                                        className={`shrink-0 border-b-2 py-1 whitespace-nowrap transition-colors hover:text-foreground ${
                                             activeSection === item.id
                                                 ? 'border-primary text-foreground'
                                                 : 'border-transparent'
@@ -748,9 +758,9 @@ export default function Portfolio({
                                 ))}
                             </nav>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex shrink-0 flex-nowrap items-center gap-1 sm:gap-1.5">
                                 {isDeferLoading && (
-                                    <div className="hidden sm:block">
+                                    <div className="hidden 2xl:block">
                                         <LoadingSpinnerPill
                                             label={t('loading')}
                                         />
@@ -763,11 +773,10 @@ export default function Portfolio({
                                     variant="outline"
                                     onClick={() => setCommandPaletteOpen(true)}
                                     aria-label="Open command palette"
-                                    className="hidden h-9 gap-2 px-2.5 font-mono text-xs text-muted-foreground sm:inline-flex"
+                                    className="hidden h-8 shrink-0 gap-1.5 px-2 font-mono text-[11px] whitespace-nowrap text-muted-foreground sm:inline-flex"
                                 >
                                     <Search className="size-3.5 text-primary" />
-                                    <span>{t('commandPaletteHint')}</span>
-                                    <kbd className="border border-border bg-muted px-1 py-0.5 text-[10px]">
+                                    <kbd className="hidden border border-border bg-muted px-1 py-0.5 text-[10px] xl:inline">
                                         Ctrl+K
                                     </kbd>
                                 </Button>
@@ -779,7 +788,7 @@ export default function Portfolio({
                                     variant="outline"
                                     onClick={toggleLanguage}
                                     aria-label="Switch language between English and Khmer"
-                                    className="h-9 gap-1.5 px-2.5 font-mono text-xs"
+                                    className="h-8 shrink-0 gap-1 px-2 font-mono text-[11px] whitespace-nowrap"
                                 >
                                     <Languages className="size-3.5 text-primary" />
                                     <span>{lang === 'en' ? 'ខ្មែរ' : 'EN'}</span>
@@ -793,7 +802,7 @@ export default function Portfolio({
                                             size="icon"
                                             variant="ghost"
                                             aria-label="Choose color theme palette"
-                                            className="size-9"
+                                            className="size-8 shrink-0"
                                         >
                                             <Palette className="size-4 text-primary" />
                                         </Button>
@@ -830,7 +839,7 @@ export default function Portfolio({
                                     variant="ghost"
                                     onClick={toggleTheme}
                                     aria-label="Toggle color theme"
-                                    className="size-9"
+                                    className="size-8 shrink-0"
                                 >
                                     {resolvedAppearance === 'dark' ? (
                                         <Sun className="size-4 text-amber-300" />
@@ -844,10 +853,14 @@ export default function Portfolio({
                                     size="sm"
                                     variant="outline"
                                     onClick={() => setSnapshotOpen(true)}
-                                    className="hidden h-9 gap-1.5 px-2.5 font-mono text-xs lg:inline-flex"
+                                    title={t('recruiterSnapshot')}
+                                    aria-label={t('recruiterSnapshot')}
+                                    className="hidden h-8 shrink-0 gap-1.5 px-2 font-mono text-[11px] whitespace-nowrap lg:inline-flex"
                                 >
                                     <Briefcase className="size-3.5 text-primary" />
-                                    {t('recruiterSnapshot')}
+                                    <span className="hidden xl:inline">
+                                        {t('snapshotShort')}
+                                    </span>
                                 </Button>
 
                                 <Button
@@ -856,7 +869,7 @@ export default function Portfolio({
                                     variant="ghost"
                                     onClick={() => setQrOpen(true)}
                                     aria-label={t('shareQrBtn')}
-                                    className="hidden size-9 sm:inline-flex"
+                                    className="hidden size-8 shrink-0 sm:inline-flex"
                                 >
                                     <QrCode className="size-4 text-primary" />
                                 </Button>
@@ -866,7 +879,7 @@ export default function Portfolio({
                                         size="sm"
                                         variant="outline"
                                         asChild
-                                        className="hidden gap-1.5 font-mono text-xs sm:inline-flex"
+                                        className="hidden h-8 shrink-0 gap-1 px-2 font-mono text-[11px] whitespace-nowrap sm:inline-flex"
                                     >
                                         <a
                                             href={profile.cv_url}
@@ -891,7 +904,7 @@ export default function Portfolio({
                                         size="sm"
                                         variant="ghost"
                                         asChild
-                                        className="hidden gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground sm:inline-flex"
+                                        className="hidden h-8 shrink-0 gap-1 px-2 font-mono text-[11px] whitespace-nowrap text-muted-foreground hover:text-foreground lg:inline-flex"
                                     >
                                         <Link href={login()}>
                                             <Lock className="size-3.5" />
@@ -907,7 +920,7 @@ export default function Portfolio({
                                     onClick={() => setMobileMenuOpen((v) => !v)}
                                     aria-label={t('openMenu')}
                                     aria-expanded={mobileMenuOpen}
-                                    className="size-9 md:hidden"
+                                    className="size-8 shrink-0 lg:hidden"
                                 >
                                     {mobileMenuOpen ? (
                                         <X className="size-4" />
@@ -919,125 +932,147 @@ export default function Portfolio({
                         </div>
 
                         {mobileMenuOpen && (
-                            <nav
-                                aria-label="Mobile Navigation"
-                                className="border-t border-border bg-card px-4 py-4 md:hidden"
-                            >
-                                <div className="flex flex-col gap-2">
-                                    {[
-                                        { id: 'about', label: t('navAbout') },
-                                        { id: 'skills', label: t('navSkills') },
-                                        {
-                                            id: 'projects',
-                                            label: t('navProjects'),
-                                        },
-                                        {
-                                            id: 'education',
-                                            label: t('navBackground'),
-                                        },
-                                        {
-                                            id: 'contact',
-                                            label: t('navContact'),
-                                        },
-                                    ].map((item) => (
-                                        <a
-                                            key={item.id}
-                                            href={`#${item.id}`}
-                                            onClick={(e) => {
-                                                setMobileMenuOpen(false);
-                                                scrollToSection(e, item.id);
-                                            }}
-                                            className={`border-l-2 px-3 py-2 font-mono text-xs transition-colors ${
-                                                activeSection === item.id
-                                                    ? 'border-primary bg-muted/50 text-foreground'
-                                                    : 'border-transparent text-muted-foreground hover:text-foreground'
-                                            }`}
-                                        >
-                                            {item.label}
-                                        </a>
-                                    ))}
-                                    <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border pt-3">
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => {
-                                                setMobileMenuOpen(false);
-                                                setCommandPaletteOpen(true);
-                                            }}
-                                            className="gap-1.5 font-mono text-xs"
-                                        >
-                                            <Search className="size-3.5 text-primary" />
-                                            {t('commandPaletteHint')}
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => {
-                                                setMobileMenuOpen(false);
-                                                setSnapshotOpen(true);
-                                            }}
-                                            className="gap-1.5 font-mono text-xs"
-                                        >
-                                            <Briefcase className="size-3.5 text-primary" />
-                                            {t('recruiterSnapshot')}
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => {
-                                                setMobileMenuOpen(false);
-                                                setQrOpen(true);
-                                            }}
-                                            className="gap-1.5 font-mono text-xs"
-                                        >
-                                            <QrCode className="size-3.5 text-primary" />
-                                            {t('shareQrBtn')}
-                                        </Button>
-                                        {profile?.cv_url ? (
-                                            <Button
-                                                size="sm"
-                                                variant="outline"
-                                                asChild
-                                                className="gap-1.5 font-mono text-xs"
-                                            >
-                                                <a
-                                                    href={profile.cv_url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    onClick={() =>
-                                                        trackEvent(
-                                                            'cv_download',
-                                                            undefined,
-                                                            'Mobile Menu CV PDF',
-                                                        )
-                                                    }
-                                                >
-                                                    <Download className="size-3.5" />
-                                                    {t('cvBtn')}
-                                                </a>
-                                            </Button>
-                                        ) : (
-                                            !canManage && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    asChild
-                                                    className="gap-1.5 font-mono text-xs"
-                                                >
-                                                    <Link href={login()}>
-                                                        <Lock className="size-3.5" />
-                                                        {t('adminBtn')}
-                                                    </Link>
-                                                </Button>
-                                            )
-                                        )}
-                                    </div>
-                                </div>
-                            </nav>
+                            <div
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="fixed inset-x-0 top-full bottom-0 z-40 h-screen bg-black/25 lg:hidden"
+                                aria-hidden="true"
+                            />
                         )}
+
+                        <nav
+                            aria-label="Mobile Navigation"
+                            aria-hidden={!mobileMenuOpen}
+                            className={`absolute top-full right-0 left-0 z-50 border-b border-border bg-card/98 px-4 backdrop-blur-md transition-all duration-200 ease-out lg:hidden ${
+                                mobileMenuOpen
+                                    ? 'pointer-events-auto visible translate-y-0 py-4 opacity-100'
+                                    : 'pointer-events-none invisible max-h-0 -translate-y-2 overflow-hidden border-b-0 py-0 opacity-0'
+                            }`}
+                        >
+                            <div className="mx-auto flex max-w-7xl flex-col gap-1">
+                                {[
+                                    { id: 'about', label: t('navAbout') },
+                                    { id: 'skills', label: t('navSkills') },
+                                    {
+                                        id: 'projects',
+                                        label: t('navProjects'),
+                                    },
+                                    {
+                                        id: 'education',
+                                        label: t('navBackground'),
+                                    },
+                                    {
+                                        id: 'contact',
+                                        label: t('navContact'),
+                                    },
+                                ].map((item) => (
+                                    <a
+                                        key={item.id}
+                                        href={`#${item.id}`}
+                                        tabIndex={mobileMenuOpen ? 0 : -1}
+                                        onClick={(e) =>
+                                            scrollToSection(e, item.id)
+                                        }
+                                        className={`border-l-2 px-3 py-2.5 text-sm font-medium transition-colors ${
+                                            activeSection === item.id
+                                                ? 'border-primary bg-muted/60 text-foreground'
+                                                : 'border-transparent text-muted-foreground hover:bg-muted/30 hover:text-foreground'
+                                        }`}
+                                    >
+                                        {item.label}
+                                    </a>
+                                ))}
+                                <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border pt-3">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        tabIndex={mobileMenuOpen ? 0 : -1}
+                                        onClick={() => {
+                                            setMobileMenuOpen(false);
+                                            setCommandPaletteOpen(true);
+                                        }}
+                                        className="gap-1.5 font-mono text-xs"
+                                    >
+                                        <Search className="size-3.5 text-primary" />
+                                        {t('commandPaletteHint')}
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        tabIndex={mobileMenuOpen ? 0 : -1}
+                                        onClick={() => {
+                                            setMobileMenuOpen(false);
+                                            setSnapshotOpen(true);
+                                        }}
+                                        className="gap-1.5 font-mono text-xs"
+                                    >
+                                        <Briefcase className="size-3.5 text-primary" />
+                                        {t('snapshotShort')}
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        tabIndex={mobileMenuOpen ? 0 : -1}
+                                        onClick={() => {
+                                            setMobileMenuOpen(false);
+                                            setQrOpen(true);
+                                        }}
+                                        className="gap-1.5 font-mono text-xs"
+                                    >
+                                        <QrCode className="size-3.5 text-primary" />
+                                        {t('shareQrBtn')}
+                                    </Button>
+                                    {profile?.cv_url && (
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            asChild
+                                            className="gap-1.5 font-mono text-xs"
+                                        >
+                                            <a
+                                                href={profile.cv_url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                tabIndex={
+                                                    mobileMenuOpen ? 0 : -1
+                                                }
+                                                onClick={() => {
+                                                    setMobileMenuOpen(false);
+                                                    trackEvent(
+                                                        'cv_download',
+                                                        undefined,
+                                                        'Mobile Menu CV PDF',
+                                                    );
+                                                }}
+                                            >
+                                                <Download className="size-3.5" />
+                                                {t('cvBtn')}
+                                            </a>
+                                        </Button>
+                                    )}
+                                    {!canManage && (
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            asChild
+                                            className="col-span-2 gap-1.5 font-mono text-xs"
+                                        >
+                                            <Link
+                                                href={login()}
+                                                tabIndex={
+                                                    mobileMenuOpen ? 0 : -1
+                                                }
+                                            >
+                                                <Lock className="size-3.5" />
+                                                {t('adminBtn')}
+                                            </Link>
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
+                        </nav>
                     </header>
 
                     {/* 2px Reading Scroll Progress Bar */}

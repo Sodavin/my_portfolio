@@ -192,6 +192,7 @@ const TRANSLATIONS = {
         caseStudyOutcome: 'Verified Outcome',
         screenshotGallery: 'Screenshot Gallery',
         recruiterSnapshot: 'Recruiter Snapshot',
+        snapshotShort: 'Snapshot',
         recruiterSnapshotSub:
             '5-second candidate summary for hiring managers & tech leads.',
         copyRecruiterSummary: 'Copy Recruiter Summary',
@@ -319,6 +320,7 @@ const TRANSLATIONS = {
         caseStudyOutcome: 'លទ្ធផលសម្រេចបាន (Outcome)',
         screenshotGallery: 'រូបភាពគម្រោង (Gallery)',
         recruiterSnapshot: 'សង្ខេបសម្រាប់ Recruiter',
+        snapshotShort: 'សង្ខេប',
         recruiterSnapshotSub: 'ព័ត៌មានសង្ខេបរហ័សសម្រាប់អ្នកជ្រើសរើសបុគ្គលិក និង Tech Leads។',
         copyRecruiterSummary: 'ចម្លងព័ត៌មានសង្ខេប',
         saveVcard: 'រក្សាទុកទំនាក់ទំនង (.vcf)',

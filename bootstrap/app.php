@@ -26,6 +26,20 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (Throwable $e): bool {
+            if (($_SERVER['VERCEL'] ?? $_ENV['VERCEL'] ?? null) !== null) {
+                $trace = collect($e->getTrace())
+                    ->take(5)
+                    ->map(fn (array $f): string => ($f['file'] ?? '?').':'.($f['line'] ?? '?').' '.$f['function'])
+                    ->implode(' | ');
+                error_log('VERCEL_EXC: '.$e::class.' - '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine().' TRACE: '.$trace);
+
+                return false;
+            }
+
+            return true;
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

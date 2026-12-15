@@ -7,3 +7,8 @@
 /storage/*.key
 /storage/logs/*
 /tests
+/public/hot
+/public/fonts-manifest.dev.json
+/public/storage
+/.agents
+/.phpunit.cache

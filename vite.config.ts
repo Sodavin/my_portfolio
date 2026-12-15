@@ -23,9 +23,7 @@ export default defineConfig({
         inertia(),
         react({ compiler: true }),
         tailwindcss(),
-        wayfinder({
-            formVariants: true,
-        }),
+        ...(process.env.VERCEL ? [] : [wayfinder({ formVariants: true })]),
     ]),
     server: {
         watch: {
