@@ -719,18 +719,18 @@ export default function Portfolio({
 
                     {/* Main Navigation */}
                     <header className="relative border-b border-border/60 bg-background/90 backdrop-blur-md">
-                        <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6 lg:gap-3">
+                        <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6 lg:gap-3 xl:py-3">
                             <Link
                                 href={home()}
-                                className="group flex shrink-0 items-center gap-2 font-mono text-xs font-bold tracking-tight whitespace-nowrap text-foreground sm:text-sm"
+                                className="group flex shrink-0 items-center gap-2 font-mono text-xs font-bold tracking-tight whitespace-nowrap text-foreground sm:text-sm xl:text-[14.5px]"
                             >
-                                <AppLogoIcon className="size-8 shrink-0" />
+                                <AppLogoIcon className="size-8 shrink-0 xl:size-[34px]" />
                                 <span>
                                     &lt;{profile?.handle || 'Sodavin'} /&gt;
                                 </span>
                             </Link>
 
-                            <nav className="hidden min-w-0 items-center gap-3.5 text-xs font-medium whitespace-nowrap text-muted-foreground lg:flex xl:gap-5 xl:text-[13px]">
+                            <nav className="hidden min-w-0 items-center gap-3.5 text-xs font-medium whitespace-nowrap text-muted-foreground lg:flex xl:gap-5 xl:text-[13.5px]">
                                 {[
                                     { id: 'about', label: t('navAbout') },
                                     { id: 'skills', label: t('navSkills') },
@@ -773,7 +773,7 @@ export default function Portfolio({
                                     variant="outline"
                                     onClick={() => setCommandPaletteOpen(true)}
                                     aria-label="Open command palette"
-                                    className="hidden h-8 shrink-0 gap-1.5 px-2 font-mono text-[11px] whitespace-nowrap text-muted-foreground sm:inline-flex"
+                                    className="hidden h-8 shrink-0 gap-1.5 px-2 font-mono text-[11px] whitespace-nowrap text-muted-foreground sm:inline-flex xl:h-[34px] xl:px-2.5 xl:text-xs"
                                 >
                                     <Search className="size-3.5 text-primary" />
                                     <kbd className="hidden border border-border bg-muted px-1 py-0.5 text-[10px] xl:inline">
@@ -788,7 +788,7 @@ export default function Portfolio({
                                     variant="outline"
                                     onClick={toggleLanguage}
                                     aria-label="Switch language between English and Khmer"
-                                    className="h-8 shrink-0 gap-1 px-2 font-mono text-[11px] whitespace-nowrap"
+                                    className="h-8 shrink-0 gap-1 px-2 font-mono text-[11px] whitespace-nowrap xl:h-[34px] xl:px-2.5 xl:text-xs"
                                 >
                                     <Languages className="size-3.5 text-primary" />
                                     <span>{lang === 'en' ? 'ខ្មែរ' : 'EN'}</span>
@@ -802,7 +802,7 @@ export default function Portfolio({
                                             size="icon"
                                             variant="ghost"
                                             aria-label="Choose color theme palette"
-                                            className="size-8 shrink-0"
+                                            className="size-8 shrink-0 xl:size-[34px]"
                                         >
                                             <Palette className="size-4 text-primary" />
                                         </Button>
@@ -839,7 +839,7 @@ export default function Portfolio({
                                     variant="ghost"
                                     onClick={toggleTheme}
                                     aria-label="Toggle color theme"
-                                    className="size-8 shrink-0"
+                                    className="size-8 shrink-0 xl:size-[34px]"
                                 >
                                     {resolvedAppearance === 'dark' ? (
                                         <Sun className="size-4 text-amber-300" />
@@ -855,7 +855,7 @@ export default function Portfolio({
                                     onClick={() => setSnapshotOpen(true)}
                                     title={t('recruiterSnapshot')}
                                     aria-label={t('recruiterSnapshot')}
-                                    className="hidden h-8 shrink-0 gap-1.5 px-2 font-mono text-[11px] whitespace-nowrap lg:inline-flex"
+                                    className="hidden h-8 shrink-0 gap-1.5 px-2 font-mono text-[11px] whitespace-nowrap lg:inline-flex xl:h-[34px] xl:px-2.5 xl:text-xs"
                                 >
                                     <Briefcase className="size-3.5 text-primary" />
                                     <span className="hidden xl:inline">
@@ -869,7 +869,7 @@ export default function Portfolio({
                                     variant="ghost"
                                     onClick={() => setQrOpen(true)}
                                     aria-label={t('shareQrBtn')}
-                                    className="hidden size-8 shrink-0 sm:inline-flex"
+                                    className="hidden size-8 shrink-0 sm:inline-flex xl:size-[34px]"
                                 >
                                     <QrCode className="size-4 text-primary" />
                                 </Button>
@@ -879,7 +879,7 @@ export default function Portfolio({
                                         size="sm"
                                         variant="outline"
                                         asChild
-                                        className="hidden h-8 shrink-0 gap-1 px-2 font-mono text-[11px] whitespace-nowrap sm:inline-flex"
+                                        className="hidden h-8 shrink-0 gap-1 px-2 font-mono text-[11px] whitespace-nowrap sm:inline-flex xl:h-[34px] xl:px-2.5 xl:text-xs"
                                     >
                                         <a
                                             href={profile.cv_url}
@@ -904,7 +904,7 @@ export default function Portfolio({
                                         size="sm"
                                         variant="ghost"
                                         asChild
-                                        className="hidden h-8 shrink-0 gap-1 px-2 font-mono text-[11px] whitespace-nowrap text-muted-foreground hover:text-foreground lg:inline-flex"
+                                        className="hidden h-8 shrink-0 gap-1 px-2 font-mono text-[11px] whitespace-nowrap text-muted-foreground hover:text-foreground lg:inline-flex xl:h-[34px] xl:px-2.5 xl:text-xs"
                                     >
                                         <Link href={login()}>
                                             <Lock className="size-3.5" />
