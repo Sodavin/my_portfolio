@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+    <defs>
+        <linearGradient id="sodavin-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0D1520" />
+            <stop offset="100%" stop-color="#070B11" />
+        </linearGradient>
+        <linearGradient id="sodavin-accent" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38BDF8" />
+            <stop offset="52%" stop-color="#0EA5E9" />
+            <stop offset="100%" stop-color="#10B981" />
+        </linearGradient>
+    </defs>
+    <rect x="2" y="2" width="60" height="60" rx="0" fill="url(#sodavin-bg)" stroke="#0EA5E9" stroke-opacity="0.45" stroke-width="2" />
+    <path
+        d="M21 22L13 32L21 42"
+        stroke="url(#sodavin-accent)"
+        stroke-width="4.2"
+        stroke-linecap="square"
+        stroke-linejoin="miter"
+    />
+    <path
+        d="M43 22L51 32L43 42"
+        stroke="url(#sodavin-accent)"
+        stroke-width="4.2"
+        stroke-linecap="square"
+        stroke-linejoin="miter"
+    />
+    <path
+        d="M37 20.5H25.5V30.1H38.5V39.7H27"
+        stroke="#F8FAFC"
+        stroke-width="4.4"
+        stroke-linecap="square"
+        stroke-linejoin="miter"
+    />
+    <rect x="45" y="14" width="6" height="6" fill="#10B981" />
+</svg>

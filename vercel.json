@@ -1,0 +1,55 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "version": 2,
+    "framework": null,
+    "buildCommand": "npm run build",
+    "outputDirectory": "public",
+    "functions": {
+        "api/index.php": {
+            "runtime": "vercel-php@0.7.4"
+        }
+    },
+    "routes": [
+        {
+            "src": "/build/(.*)",
+            "dest": "/build/$1"
+        },
+        {
+            "src": "/images/(.*)",
+            "dest": "/images/$1"
+        },
+        {
+            "src": "/cv/(.*)",
+            "dest": "/cv/$1"
+        },
+        {
+            "src": "/favicon\\.(ico|svg)$",
+            "dest": "/favicon.$1"
+        },
+        {
+            "src": "/apple-touch-icon\\.png$",
+            "dest": "/apple-touch-icon.png"
+        },
+        {
+            "src": "/robots\\.txt$",
+            "dest": "/robots.txt"
+        },
+        {
+            "src": "/(.*)",
+            "dest": "/api/index.php"
+        }
+    ],
+    "env": {
+        "APP_ENV": "production",
+        "APP_DEBUG": "false",
+        "LOG_CHANNEL": "stderr",
+        "SESSION_DRIVER": "database",
+        "CACHE_STORE": "database",
+        "FILESYSTEM_DISK": "database",
+        "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
+        "APP_SERVICES_CACHE": "/tmp/services.php",
+        "APP_PACKAGES_CACHE": "/tmp/packages.php",
+        "APP_CONFIG_CACHE": "/tmp/config.php",
+        "APP_ROUTES_CACHE": "/tmp/routes.php"
+    }
+}
