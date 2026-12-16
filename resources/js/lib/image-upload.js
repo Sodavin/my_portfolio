@@ -1,6 +1,6 @@
 const RASTER_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_DIMENSION = 1440;
-const SKIP_BELOW_BYTES = 300 * 1024;
+const MAX_DIMENSION = 1200;
+const SKIP_BELOW_BYTES = 120 * 1024;
 
 /**
  * Resize and compress oversized raster images client-side before upload
@@ -52,7 +52,7 @@ export async function optimizeImageForUpload(file) {
         const ext = targetMime === 'image/webp' ? '.webp' : '.jpg';
 
         const blob = await new Promise((resolve) =>
-            canvas.toBlob(resolve, targetMime, 0.84),
+            canvas.toBlob(resolve, targetMime, 0.8),
         );
 
         if (!blob || blob.size >= file.size) {

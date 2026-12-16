@@ -275,6 +275,8 @@ export function ProjectsSection({
                                             <img
                                                 src={project.image_url}
                                                 alt={title}
+                                                loading="lazy"
+                                                decoding="async"
                                                 className="h-full w-full object-cover"
                                             />
                                         ) : (
@@ -529,6 +531,8 @@ export function ProjectsSection({
                                             <img
                                                 src={project.image_url}
                                                 alt={title}
+                                                loading="lazy"
+                                                decoding="async"
                                                 className="h-full w-full object-cover"
                                             />
                                         ) : (
