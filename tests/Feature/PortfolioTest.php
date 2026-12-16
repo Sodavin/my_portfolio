@@ -404,3 +404,24 @@ test('admin can save project case study, gallery uploads, and khmer translations
     expect($project->case_study['gallery'] ?? [])->toHaveCount(1);
     expect($project->translations['km']['title'] ?? null)->toBe('ប្រព័ន្ធបណ្តាញសណ្ឋាគារ Enterprise');
 });
+
+test('database filesystem stores project cover in portfolio_media and serves short media route', function () {
+    config(['filesystems.default' => 'database']);
+    $this->actingAs(User::factory()->create());
+
+    $project = Project::factory()->create(['title' => 'Vercel Hosted Project']);
+    $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+    $coverFile = UploadedFile::fake()->createWithContent('cover.png', $tinyPng);
+
+    $this->post(route('portfolio.projects.update', $project), [
+        '_method' => 'patch',
+        'image_file' => $coverFile,
+    ])->assertSessionHasNoErrors();
+
+    $project->refresh();
+    expect($project->image_url)->toStartWith('/media/');
+
+    $this->get($project->image_url)
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/png');
+});

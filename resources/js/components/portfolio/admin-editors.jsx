@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { optimizeImageForUpload } from '@/lib/image-upload';
 export function ProfileEditorModal({ open, profile, onClose }) {
     const [fullName, setFullName] = useState(profile.full_name);
     const [handle, setHandle] = useState(profile.handle);
@@ -247,9 +248,16 @@ export function ProfileEditorModal({ open, profile, onClose }) {
                                 type="file"
                                 accept="image/*"
                                 className="hidden"
-                                onChange={(e) =>
-                                    setAvatarFile(e.target.files?.[0] ?? null)
-                                }
+                                onChange={async (e) => {
+                                    const picked = e.target.files?.[0] ?? null;
+                                    setAvatarFile(
+                                        picked
+                                            ? await optimizeImageForUpload(
+                                                  picked,
+                                              )
+                                            : null,
+                                    );
+                                }}
                             />
                             <InputError message={errors.avatar_file} />
                         </div>
@@ -281,11 +289,16 @@ export function ProfileEditorModal({ open, profile, onClose }) {
                                 type="file"
                                 accept="image/*"
                                 className="hidden"
-                                onChange={(e) =>
+                                onChange={async (e) => {
+                                    const picked = e.target.files?.[0] ?? null;
                                     setAboutImageFile(
-                                        e.target.files?.[0] ?? null,
-                                    )
-                                }
+                                        picked
+                                            ? await optimizeImageForUpload(
+                                                  picked,
+                                              )
+                                            : null,
+                                    );
+                                }}
                             />
                             <InputError message={errors.about_image_file} />
                         </div>
@@ -800,6 +813,7 @@ export function ProjectFormModal({ open, project, onClose }) {
                                 onChange={(e) => setImageUrl(e.target.value)}
                                 placeholder="https://... or /images/..."
                             />
+                            <InputError message={errors.image_url} />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="proj-image-file">
@@ -813,7 +827,7 @@ export function ProjectFormModal({ open, project, onClose }) {
                                 <span className="truncate">
                                     {imageFile
                                         ? imageFile.name
-                                        : 'Choose cover (max 2MB)'}
+                                        : 'Choose cover (auto-optimized)'}
                                 </span>
                             </label>
                             <input
@@ -821,9 +835,16 @@ export function ProjectFormModal({ open, project, onClose }) {
                                 type="file"
                                 accept="image/*"
                                 className="hidden"
-                                onChange={(e) =>
-                                    setImageFile(e.target.files?.[0] ?? null)
-                                }
+                                onChange={async (e) => {
+                                    const picked = e.target.files?.[0] ?? null;
+                                    setImageFile(
+                                        picked
+                                            ? await optimizeImageForUpload(
+                                                  picked,
+                                              )
+                                            : null,
+                                    );
+                                }}
                             />
                             <InputError message={errors.image_file} />
                         </div>
@@ -889,13 +910,20 @@ export function ProjectFormModal({ open, project, onClose }) {
                                     accept="image/*"
                                     multiple
                                     className="hidden"
-                                    onChange={(e) =>
-                                        setGalleryFiles(
-                                            Array.from(e.target.files ?? []),
-                                        )
-                                    }
+                                    onChange={async (e) => {
+                                        const picked = Array.from(
+                                            e.target.files ?? [],
+                                        );
+                                        const optimized = await Promise.all(
+                                            picked.map((f) =>
+                                                optimizeImageForUpload(f),
+                                            ),
+                                        );
+                                        setGalleryFiles(optimized);
+                                    }}
                                 />
                             </div>
+                            <InputError message={errors.gallery_files} />
                             {galleryUrls.length > 0 && (
                                 <div className="flex flex-wrap gap-2">
                                     {galleryUrls.map((urlItem, idx) => (
@@ -1243,9 +1271,16 @@ export function CustomSectionModal({ open, section, onClose }) {
                                 type="file"
                                 accept="image/*"
                                 className="hidden"
-                                onChange={(e) =>
-                                    setImageFile(e.target.files?.[0] ?? null)
-                                }
+                                onChange={async (e) => {
+                                    const picked = e.target.files?.[0] ?? null;
+                                    setImageFile(
+                                        picked
+                                            ? await optimizeImageForUpload(
+                                                  picked,
+                                              )
+                                            : null,
+                                    );
+                                }}
                             />
                             <InputError message={errors.image_file} />
                         </div>

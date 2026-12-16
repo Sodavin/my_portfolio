@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
+import media from './media'
 import contact from './contact'
 import analytics from './analytics'
 import profile from './profile'
@@ -65,7 +66,8 @@ reorder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     reorder.form = reorderForm
 const portfolio = {
-    contact: Object.assign(contact, contact),
+    media: Object.assign(media, media),
+contact: Object.assign(contact, contact),
 analytics: Object.assign(analytics, analytics),
 profile: Object.assign(profile, profile),
 projects: Object.assign(projects, projects),

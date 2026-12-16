@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\PortfolioMedia;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 
 class MediaUploader
 {
@@ -20,8 +22,15 @@ class MediaUploader
                 }
 
                 $mimeType = $file->getMimeType() ?: 'application/octet-stream';
+                $media = PortfolioMedia::query()->create([
+                    'uuid' => (string) Str::uuid(),
+                    'directory' => $directory,
+                    'mime_type' => substr($mimeType, 0, 120),
+                    'content' => base64_encode($contents),
+                    'size_bytes' => strlen($contents),
+                ]);
 
-                return 'data:'.$mimeType.';base64,'.base64_encode($contents);
+                return '/media/'.$media->uuid;
             }
 
             $path = $file->store('portfolio/'.$directory, 'public');

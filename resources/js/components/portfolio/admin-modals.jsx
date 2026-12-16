@@ -21,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { optimizeImageForUpload } from '@/lib/image-upload';
 export function ConfirmDeleteModal({
     open,
     title,
@@ -680,9 +681,16 @@ export function CertificateFormModal({ open, certificate, onClose }) {
                                 type="file"
                                 accept="image/*"
                                 className="hidden"
-                                onChange={(e) =>
-                                    setImageFile(e.target.files?.[0] ?? null)
-                                }
+                                onChange={async (e) => {
+                                    const picked = e.target.files?.[0] ?? null;
+                                    setImageFile(
+                                        picked
+                                            ? await optimizeImageForUpload(
+                                                  picked,
+                                              )
+                                            : null,
+                                    );
+                                }}
                             />
                             <InputError message={errors.image_file} />
                         </div>

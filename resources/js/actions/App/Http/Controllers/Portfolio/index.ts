@@ -1,3 +1,4 @@
+import MediaController from './MediaController'
 import ContactMessageController from './ContactMessageController'
 import AnalyticsController from './AnalyticsController'
 import PortfolioProfileController from './PortfolioProfileController'
@@ -10,7 +11,8 @@ import EducationController from './EducationController'
 import CertificateController from './CertificateController'
 import PortfolioSectionController from './PortfolioSectionController'
 const Portfolio = {
-    ContactMessageController: Object.assign(ContactMessageController, ContactMessageController),
+    MediaController: Object.assign(MediaController, MediaController),
+ContactMessageController: Object.assign(ContactMessageController, ContactMessageController),
 AnalyticsController: Object.assign(AnalyticsController, AnalyticsController),
 PortfolioProfileController: Object.assign(PortfolioProfileController, PortfolioProfileController),
 ProjectController: Object.assign(ProjectController, ProjectController),
