@@ -58,6 +58,11 @@ class PortfolioSeeder extends Seeder
                         'subtitle' => 'Interactive previews of deployed applications, network designs, and source repositories.',
                         'visible' => true,
                     ],
+                    'experience' => [
+                        'title' => 'Work Experience',
+                        'subtitle' => 'Professional employment background and internship readiness.',
+                        'visible' => true,
+                    ],
                     'education' => [
                         'title' => 'Education & Academic Journey',
                         'subtitle' => 'Computer Science foundation and English proficiency.',

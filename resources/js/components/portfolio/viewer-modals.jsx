@@ -155,6 +155,7 @@ export function RecruiterSnapshotModal({
     profile,
     projects,
     skills,
+    experiences = [],
     educations,
     certificates,
     onClose,
@@ -168,6 +169,7 @@ export function RecruiterSnapshotModal({
     }
     const visibleProjects = projects.filter((p) => p.is_visible);
     const featuredProjects = visibleProjects.filter((p) => p.is_featured);
+    const primaryExp = experiences[0];
     const primaryEdu = educations[0];
     const englishCert = certificates.find((c) =>
         c.title.toLowerCase().includes('ielts'),
@@ -189,6 +191,9 @@ export function RecruiterSnapshotModal({
         primaryEdu
             ? `Education: ${primaryEdu.degree} @ ${primaryEdu.institution} (${primaryEdu.period})`
             : '',
+        primaryExp
+            ? `Experience: ${primaryExp.role} @ ${primaryExp.company} (${primaryExp.period})`
+            : 'Work Experience: None yet (Open to Internships)',
         englishCert ? `English: ${englishCert.title}` : '',
         `Shipped Projects: ${visibleProjects.length} (${featuredProjects.map((p) => p.title).join(', ')})`,
         `Key Stack: ${skills

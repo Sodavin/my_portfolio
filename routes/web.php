@@ -12,6 +12,7 @@ use App\Http\Controllers\Portfolio\PortfolioSectionController;
 use App\Http\Controllers\Portfolio\ProjectController;
 use App\Http\Controllers\Portfolio\ReorderController;
 use App\Http\Controllers\Portfolio\SkillController;
+use App\Http\Controllers\Portfolio\WorkExperienceController;
 use App\Http\Controllers\PortfolioController;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +50,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('educations', [EducationController::class, 'store'])->name('educations.store');
         Route::patch('educations/{education}', [EducationController::class, 'update'])->name('educations.update');
         Route::delete('educations/{education}', [EducationController::class, 'destroy'])->name('educations.destroy');
+
+        Route::post('experiences', [WorkExperienceController::class, 'store'])->name('experiences.store');
+        Route::patch('experiences/{workExperience}', [WorkExperienceController::class, 'update'])->name('experiences.update');
+        Route::delete('experiences/{workExperience}', [WorkExperienceController::class, 'destroy'])->name('experiences.destroy');
 
         Route::post('certificates', [CertificateController::class, 'store'])->name('certificates.store');
         Route::patch('certificates/{certificate}', [CertificateController::class, 'update'])->name('certificates.update');

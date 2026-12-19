@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Portfolio\MediaController::show
- * @see app/Http/Controllers/Portfolio/MediaController.php:14
+ * @see app/Http/Controllers/Portfolio/MediaController.php:15
  * @route '/media/{uuid}'
  */
 export const show = (args: { uuid: string | number } | [uuid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Portfolio\MediaController::show
- * @see app/Http/Controllers/Portfolio/MediaController.php:14
+ * @see app/Http/Controllers/Portfolio/MediaController.php:15
  * @route '/media/{uuid}'
  */
 show.url = (args: { uuid: string | number } | [uuid: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -44,7 +44,7 @@ show.url = (args: { uuid: string | number } | [uuid: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\Portfolio\MediaController::show
- * @see app/Http/Controllers/Portfolio/MediaController.php:14
+ * @see app/Http/Controllers/Portfolio/MediaController.php:15
  * @route '/media/{uuid}'
  */
 show.get = (args: { uuid: string | number } | [uuid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ show.get = (args: { uuid: string | number } | [uuid: string | number ] | string 
 })
 /**
 * @see \App\Http\Controllers\Portfolio\MediaController::show
- * @see app/Http/Controllers/Portfolio/MediaController.php:14
+ * @see app/Http/Controllers/Portfolio/MediaController.php:15
  * @route '/media/{uuid}'
  */
 show.head = (args: { uuid: string | number } | [uuid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ show.head = (args: { uuid: string | number } | [uuid: string | number ] | string
 
     /**
 * @see \App\Http\Controllers\Portfolio\MediaController::show
- * @see app/Http/Controllers/Portfolio/MediaController.php:14
+ * @see app/Http/Controllers/Portfolio/MediaController.php:15
  * @route '/media/{uuid}'
  */
     const showForm = (args: { uuid: string | number } | [uuid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ show.head = (args: { uuid: string | number } | [uuid: string | number ] | string
 
             /**
 * @see \App\Http\Controllers\Portfolio\MediaController::show
- * @see app/Http/Controllers/Portfolio/MediaController.php:14
+ * @see app/Http/Controllers/Portfolio/MediaController.php:15
  * @route '/media/{uuid}'
  */
         showForm.get = (args: { uuid: string | number } | [uuid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ show.head = (args: { uuid: string | number } | [uuid: string | number ] | string
         })
             /**
 * @see \App\Http\Controllers\Portfolio\MediaController::show
- * @see app/Http/Controllers/Portfolio/MediaController.php:14
+ * @see app/Http/Controllers/Portfolio/MediaController.php:15
  * @route '/media/{uuid}'
  */
         showForm.head = (args: { uuid: string | number } | [uuid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -17,6 +17,7 @@ export type SectionMetaMap = {
     about?: SectionMetaEntry;
     skills?: SectionMetaEntry;
     projects?: SectionMetaEntry;
+    experience?: SectionMetaEntry;
     education?: SectionMetaEntry;
     certificates?: SectionMetaEntry;
     contact?: SectionMetaEntry;
@@ -121,6 +122,18 @@ export type Education = {
     location: string | null;
     period: string;
     grade: string | null;
+    description: string | null;
+    translations: TranslationsMap | null;
+    sort_order: number;
+};
+
+export type WorkExperience = {
+    id: number;
+    role: string;
+    company: string;
+    employment_type: string | null;
+    location: string | null;
+    period: string;
     description: string | null;
     translations: TranslationsMap | null;
     sort_order: number;

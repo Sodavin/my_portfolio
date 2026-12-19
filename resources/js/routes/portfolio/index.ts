@@ -7,12 +7,13 @@ import projects from './projects'
 import github from './github'
 import skills from './skills'
 import educations from './educations'
+import experiences from './experiences'
 import certificates from './certificates'
 import sections from './sections'
 import messages from './messages'
 /**
 * @see \App\Http\Controllers\Portfolio\ReorderController::reorder
- * @see app/Http/Controllers/Portfolio/ReorderController.php:21
+ * @see app/Http/Controllers/Portfolio/ReorderController.php:22
  * @route '/portfolio/reorder'
  */
 export const reorder = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -27,7 +28,7 @@ reorder.definition = {
 
 /**
 * @see \App\Http\Controllers\Portfolio\ReorderController::reorder
- * @see app/Http/Controllers/Portfolio/ReorderController.php:21
+ * @see app/Http/Controllers/Portfolio/ReorderController.php:22
  * @route '/portfolio/reorder'
  */
 reorder.url = (options?: RouteQueryOptions) => {
@@ -36,7 +37,7 @@ reorder.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Portfolio\ReorderController::reorder
- * @see app/Http/Controllers/Portfolio/ReorderController.php:21
+ * @see app/Http/Controllers/Portfolio/ReorderController.php:22
  * @route '/portfolio/reorder'
  */
 reorder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -46,7 +47,7 @@ reorder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Portfolio\ReorderController::reorder
- * @see app/Http/Controllers/Portfolio/ReorderController.php:21
+ * @see app/Http/Controllers/Portfolio/ReorderController.php:22
  * @route '/portfolio/reorder'
  */
     const reorderForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -56,7 +57,7 @@ reorder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Portfolio\ReorderController::reorder
- * @see app/Http/Controllers/Portfolio/ReorderController.php:21
+ * @see app/Http/Controllers/Portfolio/ReorderController.php:22
  * @route '/portfolio/reorder'
  */
         reorderForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -75,6 +76,7 @@ github: Object.assign(github, github),
 reorder: Object.assign(reorder, reorder),
 skills: Object.assign(skills, skills),
 educations: Object.assign(educations, educations),
+experiences: Object.assign(experiences, experiences),
 certificates: Object.assign(certificates, certificates),
 sections: Object.assign(sections, sections),
 messages: Object.assign(messages, messages),

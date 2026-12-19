@@ -90,6 +90,14 @@ export function CommandPalette({
                 onSelect: () => onNavigateSection('projects'),
             },
             {
+                id: 'sec-experience',
+                group: 'Sections',
+                label: t('navExperience'),
+                hint: '#experience',
+                icon: <Terminal className="size-4 text-primary" />,
+                onSelect: () => onNavigateSection('experience'),
+            },
+            {
                 id: 'sec-education',
                 group: 'Sections',
                 label: t('navBackground'),

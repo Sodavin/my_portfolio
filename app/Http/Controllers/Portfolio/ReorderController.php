@@ -9,6 +9,7 @@ use App\Models\Education;
 use App\Models\PortfolioSection;
 use App\Models\Project;
 use App\Models\Skill;
+use App\Models\WorkExperience;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -26,6 +27,7 @@ class ReorderController extends Controller
             'projects' => Project::class,
             'skills' => Skill::class,
             'educations' => Education::class,
+            'experiences' => WorkExperience::class,
             'certificates' => Certificate::class,
             'sections' => PortfolioSection::class,
             default => abort(422, 'Unsupported reorder target.'),

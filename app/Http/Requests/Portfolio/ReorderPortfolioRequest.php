@@ -18,7 +18,7 @@ class ReorderPortfolioRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'model' => ['required', Rule::in(['projects', 'skills', 'educations', 'certificates', 'sections'])],
+            'model' => ['required', Rule::in(['projects', 'skills', 'educations', 'experiences', 'certificates', 'sections'])],
             'ids' => ['required', 'array', 'min:1'],
             'ids.*' => ['required', 'integer', 'min:1'],
         ];

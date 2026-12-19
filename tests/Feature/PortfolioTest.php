@@ -9,6 +9,7 @@ use App\Models\PortfolioSection;
 use App\Models\Project;
 use App\Models\Skill;
 use App\Models\User;
+use App\Models\WorkExperience;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -28,6 +29,7 @@ test('public portfolio renders profile and deferred portfolio sections', functio
         'is_visible' => false,
     ]);
     $skill = Skill::factory()->create(['name' => 'React']);
+    $experience = WorkExperience::factory()->create(['company' => 'Tech Studio']);
     $education = Education::factory()->create(['institution' => 'Western University']);
     $certificate = Certificate::factory()->create(['title' => 'IELTS 6.5']);
     $visibleSection = PortfolioSection::factory()->create([
@@ -50,6 +52,8 @@ test('public portfolio renders profile and deferred portfolio sections', functio
                 ->where('projects.0.id', $visibleProject->id)
                 ->has('skills', 1)
                 ->where('skills.0.id', $skill->id)
+                ->has('experiences', 1)
+                ->where('experiences.0.id', $experience->id)
                 ->has('educations', 1)
                 ->where('educations.0.id', $education->id)
                 ->has('certificates', 1)
@@ -88,6 +92,7 @@ test('authenticated admin sees hidden projects and sections on the same portfoli
 test('guests cannot access portfolio management endpoints', function () {
     $project = Project::factory()->create();
     $skill = Skill::factory()->create();
+    $experience = WorkExperience::factory()->create();
     $education = Education::factory()->create();
     $certificate = Certificate::factory()->create();
     $section = PortfolioSection::factory()->create();
@@ -99,6 +104,8 @@ test('guests cannot access portfolio management endpoints', function () {
     $this->delete(route('portfolio.skills.destroy', $skill))->assertRedirect(route('login'));
     $this->post(route('portfolio.educations.store'), ['degree' => 'Hack'])->assertRedirect(route('login'));
     $this->delete(route('portfolio.educations.destroy', $education))->assertRedirect(route('login'));
+    $this->post(route('portfolio.experiences.store'), ['role' => 'Hack'])->assertRedirect(route('login'));
+    $this->delete(route('portfolio.experiences.destroy', $experience))->assertRedirect(route('login'));
     $this->post(route('portfolio.certificates.store'), ['title' => 'Hack'])->assertRedirect(route('login'));
     $this->delete(route('portfolio.certificates.destroy', $certificate))->assertRedirect(route('login'));
     $this->post(route('portfolio.sections.store'), ['title' => 'Hack'])->assertRedirect(route('login'));
@@ -211,6 +218,20 @@ test('authenticated admin can CRUD projects, skills, educations, certificates, c
     expect($education->refresh()->grade)->toBe('GPA 3.9');
     $this->delete(route('portfolio.educations.destroy', $education))->assertRedirect();
     expect(Education::query()->find($education->id))->toBeNull();
+
+    // Work Experience CRUD
+    $this->post(route('portfolio.experiences.store'), [
+        'role' => 'Full-Stack Developer Intern',
+        'company' => 'Phnom Penh Labs',
+        'employment_type' => 'Internship',
+        'period' => '2027 - Present',
+    ])->assertSessionHasNoErrors();
+
+    $experience = WorkExperience::query()->where('role', 'Full-Stack Developer Intern')->firstOrFail();
+    $this->patch(route('portfolio.experiences.update', $experience), ['employment_type' => 'Full-Time'])->assertSessionHasNoErrors();
+    expect($experience->refresh()->employment_type)->toBe('Full-Time');
+    $this->delete(route('portfolio.experiences.destroy', $experience))->assertRedirect();
+    expect(WorkExperience::query()->find($experience->id))->toBeNull();
 
     // Certificate CRUD
     $this->post(route('portfolio.certificates.store'), [

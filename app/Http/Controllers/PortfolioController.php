@@ -10,6 +10,7 @@ use App\Models\PortfolioProfile;
 use App\Models\PortfolioSection;
 use App\Models\Project;
 use App\Models\Skill;
+use App\Models\WorkExperience;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -42,6 +43,10 @@ class PortfolioController extends Controller
                 ->orderBy('id')
                 ->get()),
             'educations' => Inertia::defer(fn () => Education::query()
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()),
+            'experiences' => Inertia::defer(fn () => WorkExperience::query()
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get()),

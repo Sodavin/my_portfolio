@@ -42,6 +42,7 @@ import PortfolioSectionController from '@/actions/App/Http/Controllers/Portfolio
 import ProjectController from '@/actions/App/Http/Controllers/Portfolio/ProjectController';
 import ReorderController from '@/actions/App/Http/Controllers/Portfolio/ReorderController';
 import SkillController from '@/actions/App/Http/Controllers/Portfolio/SkillController';
+import WorkExperienceController from '@/actions/App/Http/Controllers/Portfolio/WorkExperienceController';
 import AppLogoIcon from '@/components/app-logo-icon';
 import {
     CustomSectionModal,
@@ -55,6 +56,7 @@ import {
     MessagesInboxModal,
     SectionMetaModal,
     SkillFormModal,
+    WorkExperienceFormModal,
 } from '@/components/portfolio/admin-modals';
 import { AnalyticsModal } from '@/components/portfolio/analytics-modal';
 import { CommandPalette } from '@/components/portfolio/command-palette';
@@ -84,6 +86,7 @@ import {
     AboutSection,
     BackgroundSection,
     SkillsSection,
+    WorkExperienceSection,
 } from '@/components/portfolio/skills-background-sections';
 import { StaggerItem } from '@/components/portfolio/stagger';
 import { Badge } from '@/components/ui/badge';
@@ -114,6 +117,7 @@ const SECTION_ORDER = [
     'about',
     'skills',
     'projects',
+    'experience',
     'education',
     'custom-sections',
     'contact',
@@ -125,6 +129,7 @@ export default function Portfolio({
     canManage,
     projects,
     skills,
+    experiences,
     educations,
     certificates,
     customSections,
@@ -177,6 +182,8 @@ export default function Portfolio({
     const [editingSkill, setEditingSkill] = useState(null);
     const [educationModalOpen, setEducationModalOpen] = useState(false);
     const [editingEducation, setEditingEducation] = useState(null);
+    const [experienceModalOpen, setExperienceModalOpen] = useState(false);
+    const [editingExperience, setEditingExperience] = useState(null);
     const [certificateModalOpen, setCertificateModalOpen] = useState(false);
     const [editingCertificate, setEditingCertificate] = useState(null);
     const [customSectionModalOpen, setCustomSectionModalOpen] = useState(false);
@@ -207,6 +214,7 @@ export default function Portfolio({
             'about',
             'skills',
             'projects',
+            'experience',
             'education',
             'contact',
         ];
@@ -245,7 +253,7 @@ export default function Portfolio({
             passive: true,
         });
         return () => window.removeEventListener('scroll', updateActiveSection);
-    }, [projects, skills, educations, certificates]);
+    }, [projects, skills, experiences, educations, certificates]);
     const revealSectionsUpTo = (sectionId) => {
         const normalized =
             sectionId === 'certificates' || sectionId === 'background'
@@ -419,6 +427,7 @@ export default function Portfolio({
         previewingSkeletons ||
         projects === undefined ||
         skills === undefined ||
+        experiences === undefined ||
         educations === undefined ||
         certificates === undefined ||
         customSections === undefined;
@@ -439,6 +448,8 @@ export default function Portfolio({
             skill: () => SkillController.destroy.url(deleteTarget.item.id),
             education: () =>
                 EducationController.destroy.url(deleteTarget.item.id),
+            experience: () =>
+                WorkExperienceController.destroy.url(deleteTarget.item.id),
             certificate: () =>
                 CertificateController.destroy.url(deleteTarget.item.id),
             section: () =>
@@ -455,7 +466,9 @@ export default function Portfolio({
             ? deleteTarget.item.title
             : 'degree' in deleteTarget.item
               ? deleteTarget.item.degree
-              : deleteTarget.item.name
+              : 'role' in deleteTarget.item
+                ? deleteTarget.item.role
+                : deleteTarget.item.name
         : '';
     const isEmailCopied = Boolean(profile && copiedText === profile.email);
     return (
@@ -675,7 +688,7 @@ export default function Portfolio({
                                     { id: 'skills', label: t('navSkills') },
                                     { id: 'projects', label: t('navProjects') },
                                     {
-                                        id: 'education',
+                                        id: 'experience',
                                         label: t('navBackground'),
                                     },
                                     { id: 'contact', label: t('navContact') },
@@ -687,7 +700,9 @@ export default function Portfolio({
                                             scrollToSection(e, item.id)
                                         }
                                         className={`shrink-0 border-b-2 py-1 whitespace-nowrap transition-colors hover:text-foreground ${
-                                            activeSection === item.id
+                                            activeSection === item.id ||
+                                            (item.id === 'experience' &&
+                                                activeSection === 'education')
                                                 ? 'border-primary text-foreground'
                                                 : 'border-transparent'
                                         }`}
@@ -894,6 +909,10 @@ export default function Portfolio({
                                     {
                                         id: 'projects',
                                         label: t('navProjects'),
+                                    },
+                                    {
+                                        id: 'experience',
+                                        label: t('navExperience'),
                                     },
                                     {
                                         id: 'education',
@@ -1440,6 +1459,49 @@ export default function Portfolio({
                         )}
                     </ScrollRevealSection>
 
+                    {/* Work Experience Section */}
+                    <ScrollRevealSection
+                        sectionId="experience"
+                        ready={
+                            experiences !== undefined && !previewingSkeletons
+                        }
+                        forced={Boolean(forcedSections.experience)}
+                        skeleton={<TimelineSkeleton />}
+                    >
+                        {experiences !== undefined && (
+                            <WorkExperienceSection
+                                experiences={experiences}
+                                meta={profile?.section_meta?.experience}
+                                canEdit={isEditing}
+                                onEditMeta={() =>
+                                    setSectionMetaKey('experience')
+                                }
+                                onAdd={() => {
+                                    setEditingExperience(null);
+                                    setExperienceModalOpen(true);
+                                }}
+                                onEdit={(exp) => {
+                                    setEditingExperience(exp);
+                                    setExperienceModalOpen(true);
+                                }}
+                                onDelete={(exp) =>
+                                    setDeleteTarget({
+                                        type: 'experience',
+                                        item: exp,
+                                    })
+                                }
+                                onMove={(exp, direction) =>
+                                    moveItem(
+                                        experiences,
+                                        exp,
+                                        direction,
+                                        'experiences',
+                                    )
+                                }
+                            />
+                        )}
+                    </ScrollRevealSection>
+
                     {/* Education & Certificates Sections */}
                     <ScrollRevealSection
                         sectionId="education"
@@ -1662,6 +1724,7 @@ export default function Portfolio({
                 profile={profile}
                 projects={projects ?? []}
                 skills={skills ?? []}
+                experiences={experiences ?? []}
                 educations={educations ?? []}
                 certificates={certificates ?? []}
                 onClose={() => setSnapshotOpen(false)}
@@ -1717,6 +1780,11 @@ export default function Portfolio({
                         open={educationModalOpen}
                         education={editingEducation}
                         onClose={() => setEducationModalOpen(false)}
+                    />
+                    <WorkExperienceFormModal
+                        open={experienceModalOpen}
+                        experience={editingExperience}
+                        onClose={() => setExperienceModalOpen(false)}
                     />
                     <CertificateFormModal
                         open={certificateModalOpen}

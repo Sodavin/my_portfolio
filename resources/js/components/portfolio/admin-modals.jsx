@@ -6,6 +6,7 @@ import ContactMessageController from '@/actions/App/Http/Controllers/Portfolio/C
 import EducationController from '@/actions/App/Http/Controllers/Portfolio/EducationController';
 import PortfolioProfileController from '@/actions/App/Http/Controllers/Portfolio/PortfolioProfileController';
 import SkillController from '@/actions/App/Http/Controllers/Portfolio/SkillController';
+import WorkExperienceController from '@/actions/App/Http/Controllers/Portfolio/WorkExperienceController';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -321,6 +322,211 @@ export function SkillFormModal({ open, skill, onClose }) {
                         <Button type="submit" disabled={form.processing}>
                             {form.processing && <Spinner className="mr-2" />}
                             {skill ? 'Save Skill' : 'Add Skill'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+export function WorkExperienceFormModal({ open, experience, onClose }) {
+    const form = useForm({
+        role: experience?.role ?? '',
+        company: experience?.company ?? '',
+        employment_type: experience?.employment_type ?? '',
+        location: experience?.location ?? '',
+        period: experience?.period ?? '',
+        description: experience?.description ?? '',
+        sort_order: experience?.sort_order ?? 0,
+        translations: {
+            km: {
+                role: experience?.translations?.km?.role ?? '',
+                description: experience?.translations?.km?.description ?? '',
+            },
+        },
+    });
+    useEffect(() => {
+        if (open) {
+            form.setData({
+                role: experience?.role ?? '',
+                company: experience?.company ?? '',
+                employment_type: experience?.employment_type ?? '',
+                location: experience?.location ?? '',
+                period: experience?.period ?? '',
+                description: experience?.description ?? '',
+                sort_order: experience?.sort_order ?? 0,
+                translations: {
+                    km: {
+                        role: experience?.translations?.km?.role ?? '',
+                        description:
+                            experience?.translations?.km?.description ?? '',
+                    },
+                },
+            });
+            form.clearErrors();
+        }
+    }, [open, experience]);
+    const submit = (event) => {
+        event.preventDefault();
+        if (experience) {
+            form.patch(WorkExperienceController.update.url(experience.id), {
+                preserveScroll: true,
+                onSuccess: () => onClose(),
+            });
+        } else {
+            form.post(WorkExperienceController.store.url(), {
+                preserveScroll: true,
+                onSuccess: () => onClose(),
+            });
+        }
+    };
+    return (
+        <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                    <DialogTitle>
+                        {experience
+                            ? 'Edit Work Experience'
+                            : 'Add Work Experience'}
+                    </DialogTitle>
+                    <DialogDescription>
+                        Add an internship, part-time, or full-time engineering
+                        role to your timeline.
+                    </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={submit} className="space-y-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="exp-role">Role / Position</Label>
+                        <Input
+                            id="exp-role"
+                            value={form.data.role}
+                            onChange={(e) =>
+                                form.setData('role', e.target.value)
+                            }
+                            placeholder="e.g. Full-Stack Developer Intern"
+                            required
+                        />
+                        <InputError message={form.errors.role} />
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-2">
+                            <Label htmlFor="exp-company">
+                                Company / Organization
+                            </Label>
+                            <Input
+                                id="exp-company"
+                                value={form.data.company}
+                                onChange={(e) =>
+                                    form.setData('company', e.target.value)
+                                }
+                                required
+                            />
+                            <InputError message={form.errors.company} />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="exp-location">Location</Label>
+                            <Input
+                                id="exp-location"
+                                value={form.data.location}
+                                onChange={(e) =>
+                                    form.setData('location', e.target.value)
+                                }
+                                placeholder="e.g. Phnom Penh"
+                            />
+                        </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-2">
+                            <Label htmlFor="exp-period">Period</Label>
+                            <Input
+                                id="exp-period"
+                                value={form.data.period}
+                                onChange={(e) =>
+                                    form.setData('period', e.target.value)
+                                }
+                                placeholder="e.g. Jan 2027 - Present"
+                                required
+                            />
+                            <InputError message={form.errors.period} />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="exp-type">Employment Type</Label>
+                            <Input
+                                id="exp-type"
+                                value={form.data.employment_type}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'employment_type',
+                                        e.target.value,
+                                    )
+                                }
+                                placeholder="e.g. Internship / Full-Time"
+                            />
+                        </div>
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="exp-desc">
+                            Responsibilities &amp; Impact
+                        </Label>
+                        <textarea
+                            id="exp-desc"
+                            rows={3}
+                            value={form.data.description}
+                            onChange={(e) =>
+                                form.setData('description', e.target.value)
+                            }
+                            className="w-full border border-input bg-transparent px-3 py-2 text-sm focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                        />
+                    </div>
+                    <div className="grid gap-4 border-t border-border/70 pt-3 sm:grid-cols-2">
+                        <div className="grid gap-2">
+                            <Label htmlFor="exp-role-km">
+                                Role (ខ្មែរ Optional)
+                            </Label>
+                            <Input
+                                id="exp-role-km"
+                                value={form.data.translations.km.role}
+                                onChange={(e) =>
+                                    form.setData('translations', {
+                                        km: {
+                                            ...form.data.translations.km,
+                                            role: e.target.value,
+                                        },
+                                    })
+                                }
+                                placeholder="Optional Khmer role"
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="exp-desc-km">
+                                Description (ខ្មែរ Optional)
+                            </Label>
+                            <Input
+                                id="exp-desc-km"
+                                value={form.data.translations.km.description}
+                                onChange={(e) =>
+                                    form.setData('translations', {
+                                        km: {
+                                            ...form.data.translations.km,
+                                            description: e.target.value,
+                                        },
+                                    })
+                                }
+                                placeholder="Optional Khmer description"
+                            />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={form.processing}>
+                            {form.processing && <Spinner className="mr-2" />}
+                            {experience ? 'Save Changes' : 'Add Experience'}
                         </Button>
                     </DialogFooter>
                 </form>

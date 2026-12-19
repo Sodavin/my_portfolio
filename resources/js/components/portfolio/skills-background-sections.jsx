@@ -3,6 +3,7 @@ import {
     ArrowDown,
     ArrowUp,
     Award,
+    Briefcase,
     Code2,
     Cpu,
     Database,
@@ -331,6 +332,198 @@ export function SkillsSection({
                     </StaggerItem>
                 ))}
             </div>
+        </section>
+    );
+}
+export function WorkExperienceSection({
+    experiences,
+    meta,
+    canEdit,
+    onEditMeta,
+    onAdd,
+    onEdit,
+    onDelete,
+    onMove,
+}) {
+    const { t, tx, localized } = useLanguage();
+    const isHidden = meta?.visible === false;
+    if (isHidden && !canEdit) {
+        return null;
+    }
+    return (
+        <section
+            id="experience"
+            className="mx-auto max-w-7xl px-4 py-16 sm:px-6"
+        >
+            <SectionHeader
+                eyebrow={t('experienceEyebrow')}
+                title={tx(meta?.title || 'Work Experience')}
+                subtitle={tx(
+                    meta?.subtitle ||
+                        'Professional employment background and internship readiness.',
+                )}
+                canEdit={canEdit}
+                isHidden={isHidden}
+                onEdit={onEditMeta}
+                actions={
+                    canEdit ? (
+                        <Button
+                            type="button"
+                            size="sm"
+                            onClick={onAdd}
+                            className="gap-1.5"
+                        >
+                            <Plus className="size-4" />
+                            {t('addExperience')}
+                        </Button>
+                    ) : undefined
+                }
+            />
+
+            {experiences.length === 0 ? (
+                <StaggerItem index={0}>
+                    <div className="border border-border/80 bg-card p-6 sm:p-8">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="flex items-start gap-3">
+                                <div className="flex size-10 shrink-0 items-center justify-center border border-primary/25 bg-primary/10 text-primary">
+                                    <Briefcase className="size-4" />
+                                </div>
+                                <div className="space-y-1">
+                                    <h3 className="text-base font-semibold text-foreground sm:text-lg">
+                                        {t('noWorkExperienceTitle')}
+                                    </h3>
+                                    <p className="font-mono text-xs text-muted-foreground">
+                                        Western University · Full-Stack &amp;
+                                        Infrastructure Track
+                                    </p>
+                                </div>
+                            </div>
+
+                            <Badge className="border border-emerald-500/35 bg-emerald-500/10 font-mono text-xs text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300">
+                                {t('noWorkExperienceBadge')}
+                            </Badge>
+                        </div>
+
+                        <p className="mt-4 max-w-4xl text-sm leading-relaxed text-muted-foreground">
+                            {t('noWorkExperienceBody')}
+                        </p>
+                    </div>
+                </StaggerItem>
+            ) : (
+                <div className="relative space-y-4 before:absolute before:top-2 before:bottom-2 before:left-5 before:w-px before:bg-border/80 sm:before:left-6">
+                    {experiences.map((exp, index) => (
+                        <StaggerItem key={exp.id} index={index}>
+                            <div className="relative pl-12 sm:pl-16">
+                                <span className="absolute top-6 left-3 flex size-4 items-center justify-center border-2 border-primary bg-background sm:left-4">
+                                    <span className="size-1.5 bg-primary" />
+                                </span>
+
+                                <div className="border border-border/80 bg-card p-5 transition-colors hover:border-primary/45 sm:p-6">
+                                    <div className="flex flex-wrap items-start justify-between gap-3">
+                                        <div className="space-y-1">
+                                            <div className="flex items-center gap-2">
+                                                <Briefcase className="size-4 text-primary" />
+                                                <h3 className="text-lg font-semibold text-foreground">
+                                                    {localized(
+                                                        exp,
+                                                        'role',
+                                                        exp.role,
+                                                    )}
+                                                </h3>
+                                            </div>
+                                            <p className="text-sm font-medium text-primary">
+                                                {exp.company}
+                                                {exp.location
+                                                    ? ` · ${exp.location}`
+                                                    : ''}
+                                            </p>
+                                        </div>
+
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <Badge
+                                                variant="secondary"
+                                                className="font-mono text-xs"
+                                            >
+                                                {exp.period}
+                                            </Badge>
+                                            {exp.employment_type && (
+                                                <Badge className="bg-primary/15 font-mono text-xs text-primary hover:bg-primary/20">
+                                                    {tx(exp.employment_type)}
+                                                </Badge>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {exp.description && (
+                                        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                                            {localized(
+                                                exp,
+                                                'description',
+                                                exp.description,
+                                            )}
+                                        </p>
+                                    )}
+
+                                    {canEdit && (
+                                        <div className="mt-4 flex justify-between gap-1.5 border-t border-dashed border-border/70 pt-3">
+                                            <div className="flex items-center gap-1">
+                                                <Button
+                                                    type="button"
+                                                    size="icon"
+                                                    variant="ghost"
+                                                    onClick={() =>
+                                                        onMove(exp, -1)
+                                                    }
+                                                    className="size-7"
+                                                    aria-label="Move experience up"
+                                                >
+                                                    <ArrowUp className="size-3.5" />
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    size="icon"
+                                                    variant="ghost"
+                                                    onClick={() =>
+                                                        onMove(exp, 1)
+                                                    }
+                                                    className="size-7"
+                                                    aria-label="Move experience down"
+                                                >
+                                                    <ArrowDown className="size-3.5" />
+                                                </Button>
+                                            </div>
+                                            <div className="flex items-center gap-1">
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    onClick={() => onEdit(exp)}
+                                                    className="h-7 gap-1 px-2.5 text-xs text-primary"
+                                                >
+                                                    <Pencil className="size-3" />
+                                                    {t('edit')}
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    onClick={() =>
+                                                        onDelete(exp)
+                                                    }
+                                                    className="h-7 gap-1 px-2.5 text-xs text-destructive"
+                                                >
+                                                    <Trash2 className="size-3" />
+                                                    {t('delete')}
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </StaggerItem>
+                    ))}
+                </div>
+            )}
         </section>
     );
 }
