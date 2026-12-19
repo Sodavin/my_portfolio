@@ -79,6 +79,7 @@ import {
 } from '@/components/portfolio/portfolio-skeletons';
 import { ProjectPreviewModal } from '@/components/portfolio/project-preview-modal';
 import { ProjectsSection } from '@/components/portfolio/projects-section';
+import { ScrollRevealSection } from '@/components/portfolio/scroll-reveal-section';
 import {
     AboutSection,
     BackgroundSection,
@@ -108,6 +109,14 @@ const ACCENT_PALETTES = [
     { id: 'amber', label: 'Solar Amber', swatch: 'bg-amber-400' },
     { id: 'coral', label: 'Signal Orange', swatch: 'bg-orange-500' },
     { id: 'crimson', label: 'Carbon Red', swatch: 'bg-red-500' },
+];
+const SECTION_ORDER = [
+    'about',
+    'skills',
+    'projects',
+    'education',
+    'custom-sections',
+    'contact',
 ];
 const VALID_ACCENTS = new Set(ACCENT_PALETTES.map((p) => p.id));
 export default function Portfolio({
@@ -139,6 +148,25 @@ export default function Portfolio({
     const [previewingSkeletons, setPreviewingSkeletons] = useState(false);
     const [activeSection, setActiveSection] = useState('about');
     const [showBackToTop, setShowBackToTop] = useState(false);
+    const [forcedSections, setForcedSections] = useState(() => {
+        if (typeof window === 'undefined') {
+            return {};
+        }
+        const hashId = window.location.hash.replace(/^#/, '');
+        const normalized =
+            hashId === 'certificates' || hashId === 'background'
+                ? 'education'
+                : hashId;
+        const targetIndex = SECTION_ORDER.indexOf(normalized);
+        if (targetIndex < 0) {
+            return {};
+        }
+        const initial = {};
+        for (let i = 0; i <= targetIndex; i += 1) {
+            initial[SECTION_ORDER[i]] = true;
+        }
+        return initial;
+    });
     // Modals state
     const [previewProject, setPreviewProject] = useState(null);
     const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -218,8 +246,31 @@ export default function Portfolio({
         });
         return () => window.removeEventListener('scroll', updateActiveSection);
     }, [projects, skills, educations, certificates]);
+    const revealSectionsUpTo = (sectionId) => {
+        const normalized =
+            sectionId === 'certificates' || sectionId === 'background'
+                ? 'education'
+                : sectionId;
+        const targetIndex = SECTION_ORDER.indexOf(normalized);
+        if (targetIndex < 0) {
+            return;
+        }
+        setForcedSections((prev) => {
+            const next = { ...prev };
+            let changed = false;
+            for (let i = 0; i <= targetIndex; i += 1) {
+                const id = SECTION_ORDER[i];
+                if (!next[id]) {
+                    next[id] = true;
+                    changed = true;
+                }
+            }
+            return changed ? next : prev;
+        });
+    };
     const scrollById = (sectionId) => {
         setMobileMenuOpen(false);
+        revealSectionsUpTo(sectionId);
         const performScroll = () => {
             const target = document.getElementById(sectionId);
             if (!target) {
@@ -239,7 +290,9 @@ export default function Portfolio({
             window.history.replaceState(null, '', `#${sectionId}`);
         };
         if (typeof window !== 'undefined') {
-            window.requestAnimationFrame(performScroll);
+            window.requestAnimationFrame(() => {
+                window.requestAnimationFrame(performScroll);
+            });
         } else {
             performScroll();
         }
@@ -1064,7 +1117,15 @@ export default function Portfolio({
                                                 size="lg"
                                                 className="gap-2"
                                             >
-                                                <a href="#projects">
+                                                <a
+                                                    href="#projects"
+                                                    onClick={(e) =>
+                                                        scrollToSection(
+                                                            e,
+                                                            'projects',
+                                                        )
+                                                    }
+                                                >
                                                     <Code2 className="size-4" />
                                                     {t('exploreProjects')}
                                                 </a>
@@ -1074,7 +1135,15 @@ export default function Portfolio({
                                                 size="lg"
                                                 asChild
                                             >
-                                                <a href="#contact">
+                                                <a
+                                                    href="#contact"
+                                                    onClick={(e) =>
+                                                        scrollToSection(
+                                                            e,
+                                                            'contact',
+                                                        )
+                                                    }
+                                                >
                                                     {t('contactMe')}
                                                 </a>
                                             </Button>
@@ -1268,206 +1337,256 @@ export default function Portfolio({
                     )}
 
                     {/* About Section */}
-                    {!profile || previewingSkeletons ? (
-                        <AboutSkeleton />
-                    ) : (
-                        <AboutSection
-                            profile={profile}
-                            meta={profile.section_meta?.about}
-                            canEdit={isEditing}
-                            onEditProfile={() => setProfileModalOpen(true)}
-                            onEditSectionMeta={() => setSectionMetaKey('about')}
-                        />
-                    )}
+                    <ScrollRevealSection
+                        sectionId="about"
+                        ready={Boolean(profile) && !previewingSkeletons}
+                        forced={Boolean(forcedSections.about)}
+                        skeleton={<AboutSkeleton />}
+                    >
+                        {profile && (
+                            <AboutSection
+                                profile={profile}
+                                meta={profile.section_meta?.about}
+                                canEdit={isEditing}
+                                onEditProfile={() => setProfileModalOpen(true)}
+                                onEditSectionMeta={() =>
+                                    setSectionMetaKey('about')
+                                }
+                            />
+                        )}
+                    </ScrollRevealSection>
 
                     {/* Skills Section */}
-                    {skills === undefined || previewingSkeletons ? (
-                        <SkillsSkeleton />
-                    ) : (
-                        <SkillsSection
-                            skills={skills}
-                            meta={profile?.section_meta?.skills}
-                            canEdit={isEditing}
-                            onEditSectionMeta={() =>
-                                setSectionMetaKey('skills')
-                            }
-                            onAdd={() => {
-                                setEditingSkill(null);
-                                setSkillModalOpen(true);
-                            }}
-                            onEdit={(skill) => {
-                                setEditingSkill(skill);
-                                setSkillModalOpen(true);
-                            }}
-                            onDelete={(skill) =>
-                                setDeleteTarget({ type: 'skill', item: skill })
-                            }
-                            onMove={(skill, direction) =>
-                                moveItem(skills, skill, direction, 'skills')
-                            }
-                            activeSkillFilter={activeSkillFilter}
-                            onSelectSkill={handleSelectSkillFilter}
-                        />
-                    )}
+                    <ScrollRevealSection
+                        sectionId="skills"
+                        ready={skills !== undefined && !previewingSkeletons}
+                        forced={Boolean(forcedSections.skills)}
+                        skeleton={<SkillsSkeleton />}
+                    >
+                        {skills !== undefined && (
+                            <SkillsSection
+                                skills={skills}
+                                meta={profile?.section_meta?.skills}
+                                canEdit={isEditing}
+                                onEditSectionMeta={() =>
+                                    setSectionMetaKey('skills')
+                                }
+                                onAdd={() => {
+                                    setEditingSkill(null);
+                                    setSkillModalOpen(true);
+                                }}
+                                onEdit={(skill) => {
+                                    setEditingSkill(skill);
+                                    setSkillModalOpen(true);
+                                }}
+                                onDelete={(skill) =>
+                                    setDeleteTarget({
+                                        type: 'skill',
+                                        item: skill,
+                                    })
+                                }
+                                onMove={(skill, direction) =>
+                                    moveItem(skills, skill, direction, 'skills')
+                                }
+                                activeSkillFilter={activeSkillFilter}
+                                onSelectSkill={handleSelectSkillFilter}
+                            />
+                        )}
+                    </ScrollRevealSection>
 
                     {/* Projects Section */}
-                    {projects === undefined || previewingSkeletons ? (
-                        <ProjectsSkeleton />
-                    ) : (
-                        <ProjectsSection
-                            projects={projects}
-                            meta={profile?.section_meta?.projects}
-                            canEdit={isEditing}
-                            onEditSectionMeta={() =>
-                                setSectionMetaKey('projects')
-                            }
-                            onPreview={handlePreviewProject}
-                            onAdd={() => {
-                                setEditingProject(null);
-                                setProjectModalOpen(true);
-                            }}
-                            onEdit={(project) => {
-                                setEditingProject(project);
-                                setProjectModalOpen(true);
-                            }}
-                            onDelete={(project) =>
-                                setDeleteTarget({
-                                    type: 'project',
-                                    item: project,
-                                })
-                            }
-                            onMove={(project, direction) =>
-                                moveItem(
-                                    projects,
-                                    project,
-                                    direction,
-                                    'projects',
-                                )
-                            }
-                            activeSkillFilter={activeSkillFilter}
-                            onClearSkillFilter={() =>
-                                setActiveSkillFilter(null)
-                            }
-                        />
-                    )}
+                    <ScrollRevealSection
+                        sectionId="projects"
+                        ready={projects !== undefined && !previewingSkeletons}
+                        forced={Boolean(forcedSections.projects)}
+                        skeleton={<ProjectsSkeleton />}
+                    >
+                        {projects !== undefined && (
+                            <ProjectsSection
+                                projects={projects}
+                                meta={profile?.section_meta?.projects}
+                                canEdit={isEditing}
+                                onEditSectionMeta={() =>
+                                    setSectionMetaKey('projects')
+                                }
+                                onPreview={handlePreviewProject}
+                                onAdd={() => {
+                                    setEditingProject(null);
+                                    setProjectModalOpen(true);
+                                }}
+                                onEdit={(project) => {
+                                    setEditingProject(project);
+                                    setProjectModalOpen(true);
+                                }}
+                                onDelete={(project) =>
+                                    setDeleteTarget({
+                                        type: 'project',
+                                        item: project,
+                                    })
+                                }
+                                onMove={(project, direction) =>
+                                    moveItem(
+                                        projects,
+                                        project,
+                                        direction,
+                                        'projects',
+                                    )
+                                }
+                                activeSkillFilter={activeSkillFilter}
+                                onClearSkillFilter={() =>
+                                    setActiveSkillFilter(null)
+                                }
+                            />
+                        )}
+                    </ScrollRevealSection>
 
                     {/* Education & Certificates Sections */}
-                    {educations === undefined ||
-                    certificates === undefined ||
-                    previewingSkeletons ? (
-                        <>
-                            <TimelineSkeleton />
-                            <CertificatesSkeleton />
-                        </>
-                    ) : (
-                        <BackgroundSection
-                            educations={educations}
-                            certificates={certificates}
-                            educationMeta={profile?.section_meta?.education}
-                            certificateMeta={
-                                profile?.section_meta?.certificates
-                            }
-                            canEdit={isEditing}
-                            onEditEducationMeta={() =>
-                                setSectionMetaKey('education')
-                            }
-                            onEditCertificateMeta={() =>
-                                setSectionMetaKey('certificates')
-                            }
-                            onAddEducation={() => {
-                                setEditingEducation(null);
-                                setEducationModalOpen(true);
-                            }}
-                            onEditEducation={(edu) => {
-                                setEditingEducation(edu);
-                                setEducationModalOpen(true);
-                            }}
-                            onDeleteEducation={(edu) =>
-                                setDeleteTarget({
-                                    type: 'education',
-                                    item: edu,
-                                })
-                            }
-                            onMoveEducation={(edu, direction) =>
-                                moveItem(
-                                    educations,
-                                    edu,
-                                    direction,
-                                    'educations',
-                                )
-                            }
-                            onAddCertificate={() => {
-                                setEditingCertificate(null);
-                                setCertificateModalOpen(true);
-                            }}
-                            onEditCertificate={(cert) => {
-                                setEditingCertificate(cert);
-                                setCertificateModalOpen(true);
-                            }}
-                            onDeleteCertificate={(cert) =>
-                                setDeleteTarget({
-                                    type: 'certificate',
-                                    item: cert,
-                                })
-                            }
-                            onMoveCertificate={(cert, direction) =>
-                                moveItem(
-                                    certificates,
-                                    cert,
-                                    direction,
-                                    'certificates',
-                                )
-                            }
-                        />
-                    )}
+                    <ScrollRevealSection
+                        sectionId="education"
+                        ready={
+                            educations !== undefined &&
+                            certificates !== undefined &&
+                            !previewingSkeletons
+                        }
+                        forced={Boolean(forcedSections.education)}
+                        skeleton={
+                            <>
+                                <TimelineSkeleton />
+                                <CertificatesSkeleton />
+                            </>
+                        }
+                    >
+                        {educations !== undefined &&
+                            certificates !== undefined && (
+                                <BackgroundSection
+                                    educations={educations}
+                                    certificates={certificates}
+                                    educationMeta={
+                                        profile?.section_meta?.education
+                                    }
+                                    certificateMeta={
+                                        profile?.section_meta?.certificates
+                                    }
+                                    canEdit={isEditing}
+                                    onEditEducationMeta={() =>
+                                        setSectionMetaKey('education')
+                                    }
+                                    onEditCertificateMeta={() =>
+                                        setSectionMetaKey('certificates')
+                                    }
+                                    onAddEducation={() => {
+                                        setEditingEducation(null);
+                                        setEducationModalOpen(true);
+                                    }}
+                                    onEditEducation={(edu) => {
+                                        setEditingEducation(edu);
+                                        setEducationModalOpen(true);
+                                    }}
+                                    onDeleteEducation={(edu) =>
+                                        setDeleteTarget({
+                                            type: 'education',
+                                            item: edu,
+                                        })
+                                    }
+                                    onMoveEducation={(edu, direction) =>
+                                        moveItem(
+                                            educations,
+                                            edu,
+                                            direction,
+                                            'educations',
+                                        )
+                                    }
+                                    onAddCertificate={() => {
+                                        setEditingCertificate(null);
+                                        setCertificateModalOpen(true);
+                                    }}
+                                    onEditCertificate={(cert) => {
+                                        setEditingCertificate(cert);
+                                        setCertificateModalOpen(true);
+                                    }}
+                                    onDeleteCertificate={(cert) =>
+                                        setDeleteTarget({
+                                            type: 'certificate',
+                                            item: cert,
+                                        })
+                                    }
+                                    onMoveCertificate={(cert, direction) =>
+                                        moveItem(
+                                            certificates,
+                                            cert,
+                                            direction,
+                                            'certificates',
+                                        )
+                                    }
+                                />
+                            )}
+                    </ScrollRevealSection>
 
                     {/* Dynamic Custom Sections */}
-                    {customSections === undefined || previewingSkeletons ? (
-                        <CustomSectionSkeleton />
-                    ) : (
-                        <CustomSectionsList
-                            sections={customSections}
-                            canEdit={isEditing}
-                            onAddSection={() => {
-                                setEditingCustomSection(null);
-                                setCustomSectionModalOpen(true);
-                            }}
-                            onEditSection={(section) => {
-                                setEditingCustomSection(section);
-                                setCustomSectionModalOpen(true);
-                            }}
-                            onDeleteSection={(section) =>
-                                setDeleteTarget({
-                                    type: 'section',
-                                    item: section,
-                                })
+                    {(customSections === undefined ||
+                        customSections.length > 0 ||
+                        isEditing ||
+                        previewingSkeletons) && (
+                        <ScrollRevealSection
+                            sectionId="custom-sections"
+                            ready={
+                                customSections !== undefined &&
+                                !previewingSkeletons
                             }
-                            onMoveSection={(section, direction) =>
-                                moveItem(
-                                    customSections,
-                                    section,
-                                    direction,
-                                    'sections',
-                                )
-                            }
-                        />
+                            forced={Boolean(forcedSections['custom-sections'])}
+                            skeleton={<CustomSectionSkeleton />}
+                        >
+                            {customSections !== undefined && (
+                                <CustomSectionsList
+                                    sections={customSections}
+                                    canEdit={isEditing}
+                                    onAddSection={() => {
+                                        setEditingCustomSection(null);
+                                        setCustomSectionModalOpen(true);
+                                    }}
+                                    onEditSection={(section) => {
+                                        setEditingCustomSection(section);
+                                        setCustomSectionModalOpen(true);
+                                    }}
+                                    onDeleteSection={(section) =>
+                                        setDeleteTarget({
+                                            type: 'section',
+                                            item: section,
+                                        })
+                                    }
+                                    onMoveSection={(section, direction) =>
+                                        moveItem(
+                                            customSections,
+                                            section,
+                                            direction,
+                                            'sections',
+                                        )
+                                    }
+                                />
+                            )}
+                        </ScrollRevealSection>
                     )}
 
                     {/* Contact Section */}
-                    {!profile || previewingSkeletons ? (
-                        <ContactSkeleton />
-                    ) : (
-                        <ContactSection
-                            profile={profile}
-                            meta={profile.section_meta?.contact}
-                            canEdit={isEditing}
-                            onEditSectionMeta={() =>
-                                setSectionMetaKey('contact')
-                            }
-                            onEditProfile={() => setProfileModalOpen(true)}
-                            onOpenQr={() => setQrOpen(true)}
-                        />
-                    )}
+                    <ScrollRevealSection
+                        sectionId="contact"
+                        ready={Boolean(profile) && !previewingSkeletons}
+                        forced={Boolean(forcedSections.contact)}
+                        skeleton={<ContactSkeleton />}
+                    >
+                        {profile && (
+                            <ContactSection
+                                profile={profile}
+                                meta={profile.section_meta?.contact}
+                                canEdit={isEditing}
+                                onEditSectionMeta={() =>
+                                    setSectionMetaKey('contact')
+                                }
+                                onEditProfile={() => setProfileModalOpen(true)}
+                                onOpenQr={() => setQrOpen(true)}
+                            />
+                        )}
+                    </ScrollRevealSection>
                 </main>
 
                 {/* Footer */}

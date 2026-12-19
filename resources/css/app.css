@@ -332,6 +332,10 @@
     animation-delay: calc(var(--stagger-index, 0) * 70ms);
 }
 
+.section-scroll-reveal {
+    animation: stagger-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .skeleton-shimmer {
     position: relative;
     overflow: hidden;
@@ -355,7 +359,8 @@
         scroll-behavior: auto;
     }
 
-    .stagger-item {
+    .stagger-item,
+    .section-scroll-reveal {
         opacity: 1;
         animation: none;
     }
